@@ -10,7 +10,7 @@ const okSave = d => d && Array.isArray(d.board) && d.board.length === 12 && d.st
 try { const d = JSON.parse(localStorage.getItem('pasukan-gerak')); if (okSave(d)) save = d; } catch (e) {}
 const store = () => { try { localStorage.setItem('pasukan-gerak', JSON.stringify(save)); } catch (e) {} };
 window.claude?.hot?.snapshot?.(() => save);
-window.claude?.hot?.ready?.(d => { if (okSave(d)) save = d; });
+window.claude?.hot?.ready?.(d => { if (okSave(d)) { save = d; gradeUI(); } });
 
 /* ---------- suara ---------- */
 let ac, muted = false, lastShot = 0;
@@ -135,7 +135,7 @@ function startStage() {
 }
 const hudCoins = () => $('coin').textContent = save.coins + (G ? G.coins : 0);
 let tipUntil = 0; function tip(t, s = 2, warn) { $('tip').hidden = false; $('tip').firstElementChild.textContent = t; $('tip').className = 'hud' + (warn ? ' warn' : ''); tipUntil = time + s; }
-function show(id) { for (const s of ['play', 'menu', 'calib', 'base', 'over']) $(s).hidden = s !== id; }
+function show(id) { for (const s of ['play', 'menu', 'calib', 'quiz', 'base', 'over']) $(s).hidden = s !== id; }
 
 function setN(v) { G.n = clamp(Math.round(v), 0, 999); }
 function lose(k) { k = Math.max(1, Math.round(k)); setN(G.n - k); burst(G.x, -.5, 0x1e7bf0, Math.min(14, k)); }
@@ -205,7 +205,23 @@ function atk(x, wide) { const m = new T.Group(), T0 = wide ? 1.9 : Math.max(1, 1
   const a = new T.Mesh(geo, new T.MeshBasicMaterial({ color: 0xef3e36, transparent: true, opacity: .35, depthWrite: false })), b = new T.Mesh(geo, new T.MeshBasicMaterial({ color: 0xef3e36, transparent: true, opacity: .55, depthWrite: false }));
   a.rotation.x = b.rotation.x = -Math.PI / 2; a.position.y = .04; b.position.y = .06; const ball = mesh(new T.SphereGeometry(wide ? .8 : .5, 12, 8), new T.MeshLambertMaterial({ color: 0x26343c })); m.add(a, b, ball); m.position.x = x; things.add(m); G.atk.push({ x, wide, t: T0, T: T0, m, in: b, ball });
   if (wide) tip(camMode ? 'Jongkok!' : 'Tahan perisai!', T0, 1); else if (save.stage < 3) tip('Menghindar!', 1, 1); tone(420, .3, 'square', .05, 200); }
-function win() { save.coins += G.coins; const got = G.coins; save.stage++; const gift = save.stage > 8 ? 3 : save.stage > 4 ? 2 : 1; let k = 0; for (let i = 0; i < 12 && k < 2; i++) if (!save.board[i]) { save.board[i] = gift; k++; } store(); G = null; toBase(`Menang! +${got} koin dan ${k} unit baru.`); }
+function win() { save.coins += G.coins; const got = G.coins; save.stage++; const gift = save.stage > 8 ? 3 : save.stage > 4 ? 2 : 1; let k = 0; for (let i = 0; i < 12 && k < 2; i++) if (!save.board[i]) { save.board[i] = gift; k++; } store(); G = null; startQuiz(`Menang! +${got} koin dan ${k} unit baru.`); }
+
+/* ---------- kuis matematika setelah menang ---------- */
+const NQ = 3; let quiz = null;
+const grade = () => clamp(Math.round(save.grade) || 3, 1, 6), prize = () => 8 + save.stage * 2;
+function startQuiz(msg) { clearField(); state = 'quiz'; quiz = { msg, i: 0, right: 0, list: Quiz.set(NQ, grade(), Math.min(1, (save.stage - 2) / 8)), wait: 0 }; show('quiz'); $('cam').className = ''; askQuiz(); }
+function askQuiz() { const q = quiz.list[quiz.i]; quiz.done = false; quiz.wait = 0; $('qHead').textContent = `Soal ${quiz.i + 1} dari ${NQ}, kelas ${grade()}. Benar dapat ${prize()} koin.`; $('qText').textContent = q.text; $('qText').className = q.text.includes('\n') ? 'long' : '';
+  q.options.forEach((o, i) => { const b = $('a' + i); b.textContent = o; b.className = ''; b.disabled = false; }); $('qWhy').hidden = $('qNext').hidden = true; quietDwell(); }
+function answer(i) { if (state !== 'quiz' || quiz.done) return; const q = quiz.list[quiz.i], ok = i === q.correct; quiz.done = true;
+  for (let k = 0; k < 3; k++) { const b = $('a' + k); b.disabled = true; b.className = k === q.correct ? 'ok' : k === i ? 'no' : 'dim'; }
+  if (ok) { quiz.right++; save.coins += prize(); store(); jingle(660, 880, 1100); quiz.wait = 1.7; } else { tone(260, .3, 'triangle', .14, 160); $('qNext').hidden = false; }
+  $('qWhy').hidden = false; $('qWhy').firstElementChild.textContent = ok ? `Benar! +${prize()} koin` : 'Belum tepat'; $('qWhy').lastElementChild.textContent = q.why; quietDwell(); }
+function nextQuiz() { if (state !== 'quiz' || !quiz.done) return; if (++quiz.i < NQ) return askQuiz();
+  let t = `${quiz.msg} Kuis: ${quiz.right} dari ${NQ} benar.`; const e = save.board.indexOf(0); if (quiz.right === NQ) { if (e >= 0) { save.board[e] = 2; t += ' Bonus satu Bazoka!'; } else { save.coins += 30; t += ' Bonus 30 koin!'; } } store(); quiz = null; toBase(t); }
+for (let i = 0; i < 3; i++) $('a' + i).onclick = () => answer(i); $('qNext').onclick = nextQuiz;
+function gradeUI() { for (const b of document.querySelectorAll('#grade button')) b.setAttribute('aria-pressed', +b.textContent === grade()); }
+for (let i = 1; i < 7; i++) { const b = document.createElement('button'); b.textContent = i; b.id = 'k' + i; b.setAttribute('aria-label', 'Kelas ' + i); b.onclick = () => { save.grade = i; store(); gradeUI(); }; $('grade').append(b); } gradeUI();
 function fail() { save.coins += G.coins; store(); $('overMsg').textContent = `Babak ${save.stage}. Kamu tetap membawa pulang ${G.coins} koin.`; G.coins = 0; state = 'over'; show('over'); tone(300, .7, 'sawtooth', .1, 60); quietDwell(); }
 
 /* ---------- gambar arena ---------- */
@@ -263,10 +279,10 @@ function drawBase(dt) { seaTex.offset.x = time * .02; cells.forEach((c, i) => { 
 /* ---------- kursor tangan ---------- */
 let dw = { k: null, t: 0 }, quiet = 0; const quietDwell = () => { quiet = 1.2; dw = { k: null, t: 0 }; };
 function handCursor(dt) {
-  const act = camMode && (state === 'base' || state === 'over'), h = P.hand, c = $('cur'); for (const b of document.querySelectorAll('.scr button i')) b.style.transform = ''; quiet = Math.max(0, quiet - dt);
+  const act = camMode && (state === 'base' || state === 'over' || state === 'quiz'), h = P.hand, c = $('cur'); for (const b of document.querySelectorAll('.scr button i')) b.style.transform = ''; quiet = Math.max(0, quiet - dt);
   c.hidden = !act || !h; if (!act || !h) { dw = { k: null, t: 0 }; if (act) over = -1; return; }
   const x = h.x * innerWidth, y = h.y * innerHeight; c.style.transform = `translate(${x}px,${y}px)`; let k = null, need = 1, el;
-  for (const id of state === 'base' ? ['buy', 'go'] : ['retry', 'toBase']) { const e = $(id), r = e.getBoundingClientRect(); if (!e.disabled && x > r.left - 14 && x < r.right + 14 && y > r.top - 14 && y < r.bottom + 14) { k = id; el = e; need = 1.2; } }
+  for (const id of ({ base: ['buy', 'go'], over: ['retry', 'toBase'], quiz: ['a0', 'a1', 'a2', 'qNext'] })[state]) { const e = $(id), r = e.getBoundingClientRect(); if (!e.disabled && !e.hidden && x > r.left - 14 && x < r.right + 14 && y > r.top - 14 && y < r.bottom + 14) { k = id; el = e; need = 1.2; } }
   if (state === 'base') { over = k ? -1 : cellAt(x, y); moveHeld(x, y); if (over >= 0) { if (held < 0) { if (save.board[over]) { k = 'c' + over; need = .55; } } else if (over !== held) { k = 'c' + over; need = save.board[over] === save.board[held] ? .15 : .9; } } }
   if (quiet || k !== dw.k) dw = { k, t: 0 }; else if (k) dw.t += dt; const f = k ? Math.min(1, dw.t / need) : 0; $('ring').setAttribute('stroke-dasharray', f * 163 + ' 999');
   if (el && !el.querySelector('i')) el.append(document.createElement('i')); if (el) el.querySelector('i').style.transform = `scaleX(${f})`;
@@ -305,6 +321,7 @@ function tick(dt, now) {
   else { time += dt; if (state === 'run') { step(dt); pausedByCam = false; } }
   if (time > tipUntil && !pausedByCam) $('tip').hidden = true;
   if (state === 'base') drawBase(dt); else if (!pausedByCam) drawField(dt);
+  if (state === 'quiz' && quiz.wait > 0 && (quiz.wait -= dt) <= 0) nextQuiz();
   drawCam(dt); handCursor(dt); if (G && state === 'run') hud();
 }
 const cs = $('count').style;
@@ -315,5 +332,5 @@ function size() { R.setSize(innerWidth, innerHeight, false); } addEventListener(
 base.visible = false;
 { const show3 = [[5, 0], [3, -2.4], [6, 2.5]]; for (const [l, x] of show3) { const m = mesh(M.unit(l)); m.position.set(x, 0, 0); field.add(m); vehicles.push({ l, m, ox: x, x, cd: 0 }); } }
 requestAnimationFrame(frame);
-window.gameDebug = { get G() { return G; }, get state() { return state; }, save, step: tick, start: startStage, toBase, render: () => { R.render(scene, cam); }, setCam: v => { camMode = v; }, drop, hold: i => { held = i; } };
+window.gameDebug = { get G() { return G; }, get state() { return state; }, get quiz() { return quiz; }, startQuiz, save, step: tick, start: startStage, toBase, render: () => { R.render(scene, cam); }, setCam: v => { camMode = v; }, drop, hold: i => { held = i; } };
 }

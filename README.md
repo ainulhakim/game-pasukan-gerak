@@ -14,6 +14,10 @@ Game perang 3D di browser yang dikendalikan gerakan badan lewat kamera. Situs st
 | Perisai | Jongkok | Tahan tombol perisai | Panah bawah |
 | Gabung unit | Tahan satu tangan di atas unit, bawa ke unit kembar | Seret | - |
 
+## Kuis matematika
+
+Setiap menang babak, pemain menjawab 3 soal sesuai kelas yang dipilih di menu (kelas 1 sampai 6). Jawaban benar menambah koin, dan 3 benar mendapat satu unit Bazoka. Jawaban salah tidak mengurangi apa pun dan pembahasannya ditampilkan. Soal dibuat acak di `public/quiz.js`.
+
 ## Jalankan di komputer
 
 ```bash
@@ -48,6 +52,7 @@ Pilih `public` sebagai folder publikasi, tanpa perintah build. GitHub Pages butu
 
 - `public/index.html`: tampilan dan gaya
 - `public/game.js`: aturan main, babak, senjata, kotak misteri, markas
+- `public/quiz.js`: pembuat soal matematika
 - `public/models.js`: model 3D
 - `public/pose.js`: kamera dan pembacaan gerakan
 - `public/three.min.js`: Three.js 0.147 (MIT)

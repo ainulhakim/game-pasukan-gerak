@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
 <title>Pasukan Gerak</title>
-<meta name="claude:search" content="Game perang 3D yang dikendalikan gerakan badan lewat kamera. Pemain bergeser untuk mengarahkan pasukan melewati gerbang angka, menembak kotak misteri berisi senjata atau kendaraan sementara, mengangkat dua tangan untuk serangan udara, jongkok untuk perisai, lalu menggabungkan unit kembar di markas dengan tangan. Jembatan pantai cerah berwarna toska. Mirip Top War, army runner, gate runner, merge game, motion control, pose tracking.">
+<meta name="claude:search" content="Game perang 3D yang dikendalikan gerakan badan lewat kamera. Pemain bergeser untuk mengarahkan pasukan melewati gerbang angka, menembak kotak misteri berisi senjata atau kendaraan sementara, mengangkat dua tangan untuk serangan udara, jongkok untuk perisai, menjawab kuis matematika SD kelas 1 sampai 6 setiap menang babak, lalu menggabungkan unit kembar di markas dengan tangan. Jembatan pantai cerah berwarna toska. Mirip Top War, army runner, gate runner, merge game, motion control, pose tracking.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap">
 <style>
@@ -75,8 +75,8 @@ button i{position:absolute;inset:0;background:#fff9;transform:scaleX(0);transfor
 #base{justify-content:space-between}
 #base header{background:var(--deep);color:#fff;border-radius:20px;padding:10px 20px;margin-top:4px}
 #base h2{font-size:28px;line-height:1.1}
-#base footer{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-#base footer button,#over button{min-width:150px;min-height:76px}
+#base footer{display:flex;gap:12px;width:min(460px,100%);justify-content:center}
+#base footer button,#over button{min-width:150px;min-height:76px}#base footer button{flex:1;padding:8px 10px}
 #over{justify-content:center;gap:20px;background:#07424fcc;color:#fff}
 #over div{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
 @media(max-height:520px){#menu{flex-direction:row;align-items:center;gap:16px}#menu h1{font-size:54px}#menu footer{width:min(430px,56vw);gap:8px;padding:12px}#moves svg{width:40px;height:40px}}
@@ -86,12 +86,31 @@ button i{position:absolute;inset:0;background:#fff9;transform:scaleX(0);transfor
 <div><svg viewBox="0 0 60 60" fill="none" stroke="#06303a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="30" cy="12" r="5" fill="#06303a"/><path d="M30 23v15M30 38l-6 15M30 38l6 15M20 33l10-9 10 9"/><path stroke="#ef3e36" d="M12 20 4 28l8 8M48 20l8 8-8 8"/></svg>Geser badan: arahkan pasukan</div>
 <div><svg viewBox="0 0 60 60" fill="none" stroke="#06303a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="30" cy="16" r="5" fill="#06303a"/><path d="M30 27v13M30 40l-6 14M30 40l6 14"/><path stroke="#ef3e36" d="M15 7l4 16 11 4 11-4 4-16"/></svg>Angkat dua tangan: serangan udara</div>
 <div><svg viewBox="0 0 60 60" fill="none" stroke="#06303a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="30" cy="24" r="5" fill="#06303a"/><path d="M30 34v8M30 42l-13 2 3 10M30 42l13 2-3 10"/><path stroke="#ef3e36" d="M30 3v9M25 8l5 5 5-5"/></svg>Jongkok: perisai</div></div>
+<div id="grade" role="group" aria-label="Kelas untuk kuis matematika"><span>Kuis<br>kelas</span></div>
 <p id="msg" hidden></p>
 <button id="camBtn">Main dengan kamera</button><button id="touchBtn" class="alt">Main dengan sentuhan</button>
 <small>Video hanya diproses di perangkatmu, tidak direkam atau dikirim.</small></footer></section>
 
 <section class="scr" id="calib" hidden><header><h2>Mundur sampai bahu dan tanganmu kelihatan</h2></header>
 <footer><h2 id="calMsg">Angkat dua tangan untuk mulai</h2><div id="hold"><div></div></div><br><button id="calBack" class="alt">Kembali</button></footer></section>
+
+<style>
+#quiz{justify-content:flex-start;gap:clamp(12px,3vh,26px)}
+#qcard{background:#fff;border-radius:24px;padding:14px 20px 18px;width:min(680px,100%)}
+#qcard p{font-size:16px}#qText{font-size:clamp(28px,7.4vw,50px);line-height:1.15;white-space:pre-line;margin-top:6px}#qText.long{font-size:clamp(23px,5.6vw,38px)}
+#qAns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(680px,100%)}
+#qAns button{min-height:clamp(96px,19vh,160px);padding:6px;font-size:clamp(28px,8vw,48px)}
+#qAns button:disabled{opacity:1}#qAns .ok{background:#2fa84f;color:#fff;box-shadow:0 5px 0 #1c7535}#qAns .no{background:var(--red);color:#fff;box-shadow:0 5px 0 #a81f22}#qAns button.dim{opacity:.45}
+#qWhy{background:var(--deep);color:#fff;border-radius:18px;padding:12px 18px;width:min(680px,100%);font-size:18px}#qWhy b{display:block;font-size:24px}
+#qNext{min-width:180px;min-height:70px}
+#grade{display:grid;grid-template-columns:auto repeat(6,minmax(0,1fr));gap:5px;align-items:center;border:0;margin:0;padding:0;font-size:15px;line-height:1.15;text-align:left}
+#grade button{min-height:44px;padding:0;border-radius:12px;box-shadow:none;background:#dff3f5}#grade button[aria-pressed=true]{background:var(--blue);color:#fff}
+#menu footer{max-height:100%;overflow-y:auto;pointer-events:auto}
+@media(max-height:520px){#quiz{gap:8px}#qText,#qText.long{font-size:26px}#qAns button{min-height:76px;font-size:30px}#qWhy{padding:6px 14px;font-size:15px}#qNext{min-height:50px}}
+</style>
+<section class="scr" id="quiz" hidden><div id="qcard"><p id="qHead"></p><h2 id="qText"></h2></div>
+<div id="qAns"><button id="a0"></button><button id="a1"></button><button id="a2"></button></div>
+<div id="qWhy" role="status" hidden><b></b><span></span></div><button id="qNext" hidden>Lanjut</button></section>
 
 <section class="scr" id="base" hidden><header><h2>Markas</h2><p id="baseTip"></p></header>
 <footer><button id="buy" class="alt"></button><button id="go"></button></footer></section>
@@ -101,5 +120,6 @@ button i{position:absolute;inset:0;background:#fff9;transform:scaleX(0);transfor
 <script src="three.min.js"></script>
 <script src="models.js"></script>
 <script src="pose.js"></script>
+<script src="quiz.js"></script>
 <script src="game.js"></script>
 </body></html>
